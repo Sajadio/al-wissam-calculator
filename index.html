@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000C2A">
+<title>الوسام ستور | حاسبة التقسيط</title>
+<style>
+:root{--navy:#000C2A;--blue:#183b78;--orange:#ff8a00;--bg:#f3f6fb;--ink:#14213d;--muted:#68758d;--line:#e3e9f2;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--navy),#102b5c);color:white;padding:25px 18px 22px;border-radius:0 0 24px 24px}
+.wrap{max-width:850px;margin:auto;padding:0 14px}header .brand{font-size:12px;letter-spacing:2px;color:#c8d8f4;font-weight:700}h1{font-size:25px;margin:8px 0 5px}header p{margin:0;color:#d5e0f2;font-size:14px}
+main{padding:18px 0 40px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:14px;box-shadow:0 5px 18px #14213d08}
+h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:13px;color:var(--muted);font-weight:650}input,select{width:100%;border:1px solid #d9e1ed;border-radius:11px;padding:13px 12px;font-size:16px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus{border-color:#315a9b;box-shadow:0 0 0 3px #315a9b18}
+button{border:0;border-radius:11px;padding:13px 16px;font-size:15px;font-weight:750;cursor:pointer}.primary{background:var(--orange);color:#fff;width:100%;margin-top:14px}.secondary{background:#edf2f9;color:var(--navy)}.danger{background:#fff0ee;color:#a33425}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.notice{font-size:12px;color:var(--muted);line-height:1.7;margin-top:9px}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:#f4f7fc;border-radius:12px;padding:11px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;margin-top:5px;font-size:15px;overflow-wrap:anywhere}
+.offer{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}.offer-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.offer h3{margin:0;font-size:15px}.tag{font-size:11px;color:#17427e;background:#edf3fc;padding:5px 8px;border-radius:20px;white-space:nowrap}.price{font-size:20px;font-weight:850;margin:10px 0;color:var(--navy)}.details{font-size:13px;line-height:1.8;color:#43516a}.copy{background:var(--navy);color:white;margin-top:10px;width:100%}
+textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:12px;padding:12px;font:14px/1.8 inherit;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:10px 7px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted);font-weight:700}
+.empty{color:var(--muted);text-align:center;padding:18px;font-size:14px}.history-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.history-item:last-child{border:0}.history-item small{display:block;color:var(--muted);margin-top:4px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 0 28px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}.summary .metric:last-child{grid-column:1/-1}header{padding-top:21px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">AL WISSAM STORE</div><h1>حاسبة التقسيط</h1><p>احسب العروض، دقّق الأقساط، وجهّز كليشة الإعلان.</p></div></header>
+<main class="wrap">
+<section class="card">
+<h2>بيانات الجهاز</h2>
+<div class="grid">
+<div class="field full"><label for="device">اسم الجهاز</label><input id="device" placeholder="مثال: iPhone 17 Pro Max"></div>
+<div class="field"><label for="cash">السعر النقدي (د.ع)</label><input id="cash" type="number" min="0" step="1000" placeholder="2200000" inputmode="numeric"></div>
+<div class="field"><label for="installment">سعر التقسيط الأصلي (د.ع)</label><input id="installment" type="number" min="0" step="1000" placeholder="2970000" inputmode="numeric"></div>
+</div>
+<button class="primary" id="calculate">احسب عروض التقسيط</button>
+<div class="notice">تُحدد المقدمات حسب النطاق تلقائياً. الحسابات بالدينار العراقي.</div>
+</section>
+<section id="results" class="card" hidden>
+<h2>نتائج الحساب</h2><div id="summary" class="summary"></div><div id="offers"></div>
+</section>
+<section class="card">
+<h2>سجل الأجهزة المحفوظة</h2>
+<div id="history" class="empty">ماكو أجهزة محفوظة حالياً.</div>
+<div class="actions"><button class="secondary" id="export">تصدير نسخة احتياطية</button><button class="secondary" id="importBtn">استيراد نسخة</button><input id="importFile" type="file" accept="application/json" hidden></div>
+<div class="notice">الحفظ محلي على هذا المتصفح والجهاز. صدّر نسخة احتياطية بشكل دوري، خصوصاً قبل مسح بيانات Safari.</div>
+</section>
+<section class="card" id="copySection" hidden>
+<h2>كليشة الإعلان</h2><textarea id="adText" readonly></textarea><button class="primary" id="copyAd">نسخ الكليشة</button>
+</section>
+<section class="card">
+<h2>قواعد الحساب الحالية</h2>
+<table><thead><tr><th>النطاق</th><th>سعر التقسيط الأصلي</th><th>المقدمات</th></tr></thead><tbody id="ranges"></tbody></table>
+<div class="notice">الخصم = 50% من المقدمة المختارة. السعر النهائي = سعر التقسيط الأصلي + أعلى مقدمة بالنطاق − الخصم. المقدمة لا تُطرح مرة ثانية من الأقساط.</div>
+</section>
+</main>
+<footer>الوسام ستور · اختيارك الذكي، وتقسيطك وراحتك</footer>
+<script>
+const tiers=[
+ {name:"الأول",min:100000,max:500000,top:50000,downs:[0,50000]},
+ {name:"الثاني",min:500000,max:1000000,top:100000,downs:[0,50000,75000,100000]},
+ {name:"الثالث",min:1000000,max:1500000,top:150000,downs:[0,50000,75000,100000,125000,150000]},
+ {name:"الرابع",min:1500000,max:2000000,top:200000,downs:[0,50000,75000,100000,125000,150000,175000,200000]},
+ {name:"الخامس",min:2000000,max:2500000,top:250000,downs:[0,50000,75000,100000,125000,150000,175000,200000,225000,250000]},
+ {name:"السادس",min:2500000,max:3000000,top:300000,downs:[0,50000,75000,100000,125000,150000,175000,200000,225000,250000,275000,300000]}
+];
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const money=n=>fmt(n)+" د.ع";
+const $=id=>document.getElementById(id);
+function tierFor(v){
+ return tiers.find((t,i)=>v>=t.min && (v<t.max || i===tiers.length-1 && v<=t.max));
+}
+function plan(total,original){
+ if(!Number.isSafeInteger(total) || total<=0) throw Error("السعر النهائي غير صالح");
+ const monthly=original<1000000 ? 50000 : Math.ceil((total/12)/25000)*25000;
+ if(monthly<50000 || monthly%25000!==0) throw Error("قيمة القسط الشهري غير صالحة.");
+ const full=Math.floor(total/monthly);
+ const last=total%monthly;
+ const months=full+(last?1:0);
+ if(months>12 && original>=1000000) throw Error("تعذر توزيع المبلغ ضمن حد 12 دفعة.");
+ return {monthly,full,last,months};
+}
+function verify(total,p){
+ return p.full*p.monthly+p.last===total && p.last>=0 && p.months>0 && (p.monthly>=50000 && p.monthly%25000===0);
+}
+let current=null;
+function build(){
+ const name=$("device").value.trim(),cash=Number($("cash").value),original=Number($("installment").value);
+ if(!name||!cash||!original){alert("أدخل اسم الجهاز والسعر النقدي وسعر التقسيط.");return}
+ if(cash<0||original<100000||original>3000000){alert("سعر التقسيط يجب أن يكون ضمن النطاقات الحالية (100 ألف إلى 3 ملايين).");return}
+ const tier=tierFor(original);
+ if(!tier){alert("السعر خارج النطاقات الحالية. راجع جدول النطاقات.");return}
+ const offers=tier.downs.map(d=>{
+   const discount=d/2,final=original+tier.top-discount,p=plan(final,original);
+   if(!verify(final,p)) throw Error("فشل تدقيق مجموع الأقساط للعرض.");
+   return {down:d,discount,final,...p};
+ });
+ current={id:Date.now(),name,cash,original,tier:tier.name,offers,created:new Date().toISOString()};
+ render(current);save(current);
+}
+function render(item){
+ current=item;
+ $("results").hidden=false;$("copySection").hidden=false;
+ $("summary").innerHTML=`<div class="metric"><small>النطاق المعتمد</small><strong>${item.tier}</strong></div><div class="metric"><small>السعر النقدي</small><strong>${money(item.cash)}</strong></div><div class="metric"><small>سعر التقسيط الأصلي</small><strong>${money(item.original)}</strong></div>`;
+ $("offers").innerHTML=item.offers.map((o,i)=>`<article class="offer"><div class="offer-head"><h3>العرض ${i+1} · ${o.down? "مقدمة "+fmt(o.down):"بدون مقدمة"}</h3><span class="tag">خصم ${fmt(o.discount)}</span></div><div class="price">${money(o.final)}</div><div class="details">${o.full?`${o.full} ${o.monthly.toLocaleString("en-US")} د.ع`:''}${o.full?" قسط شهري موحد":""}${o.last?`<br>الدفعة الأخيرة: <b>${money(o.last)}</b>`:"<br>بدون دفعة أخيرة مختلفة"}<br>عدد الدفعات: ${o.months}<br><b>تدقيق المجموع:</b> ${money(o.full*o.monthly+o.last)} ✓</div></article>`).join("");
+ $("adText").value=makeAd(item);
+}
+function makeAd(x){
+ let s=`✨ أهلاً بيك في الوسام ستور ✨\n\nتريد تمتلك جهازك وتختار طريقة الدفع اللي تناسب ميزانيتك؟ وفرنالك أكثر من خيار للتقسيط، ويا خصومات على المقدمات! 🎁\n\n📱 ${x.name}\n\n💵 السعر النقدي: ${money(x.cash)}\n\nاختار عرض التقسيط المناسب إلك:\n`;
+ x.offers.forEach((o,i)=>{
+   s+=`\n🌟 العرض ${["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر","الحادي عشر","الثاني عشر"][i]||("#"+(i+1))} | ${o.down?"مقدمة "+fmt(o.down):"بدون مقدمة"}\n`;
+   if(o.down)s+=`- الخصم: ${money(o.discount)}\n`;
+   s+=`- السعر النهائي: ${money(o.final)}\n`;
+   if(o.full)s+=`- ${o.full} شهر × ${money(o.monthly)}\n`;
+   if(o.last)s+=`- الدفعة الأخيرة: ${money(o.last)}\n`;
+   else s+=`- ${o.months} دفعة متساوية\n`;
+ });
+ return s+`\n🎁 كلما تختار مقدمة أعلى، تحصل على خصم أكبر! اختار العرض اللي يناسب ميزانيتك والقرار إلك.\n\n📩 أي عرض ناسبك أكثر؟\nجاوبنا ونساعدك تكمل طلبك بكل سهولة.\n\n💙 الوسام ستور\nاختيارك الذكي، وتقسيطك وراحتك.`;
+}
+const KEY="wissam_installment_history_v1";
+function getHistory(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch{return []}}
+function save(x){let a=getHistory().filter(v=>v.id!==x.id);a.unshift(x);localStorage.setItem(KEY,JSON.stringify(a));showHistory()}
+function showHistory(){
+ const a=getHistory();$("history").className=a.length?"":"empty";
+ $("history").innerHTML=a.length?a.map(v=>`<div class="history-item"><div><b>${escapeHtml(v.name)}</b><small>${money(v.original)} · ${new Date(v.created).toLocaleDateString("ar-IQ")}</small></div><div class="actions"><button class="secondary" data-open="${v.id}">فتح</button><button class="danger" data-delete="${v.id}">حذف</button></div></div>`).join(""):"ماكو أجهزة محفوظة حالياً.";
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("history").addEventListener("click",e=>{
+ const op=e.target.dataset.open,del=e.target.dataset.delete;
+ if(op){const v=getHistory().find(x=>x.id==op);if(v){$("device").value=v.name;$("cash").value=v.cash;$("installment").value=v.original;render(v);window.scrollTo({top:0,behavior:"smooth"})}}
+ if(del&&confirm("تحذف هذا الجهاز من السجل؟")){localStorage.setItem(KEY,JSON.stringify(getHistory().filter(x=>x.id!=del)));showHistory()}
+});
+$("calculate").addEventListener("click",()=>{try{build()}catch(e){alert(e.message)}});
+$("copyAd").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("adText").value);$("copyAd").textContent="تم النسخ ✓";setTimeout(()=>$("copyAd").textContent="نسخ الكليشة",1800)}catch{$("adText").select();alert("حدد النص وانسخه يدوياً.")}});
+$("export").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(getHistory(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="wissam-store-backup.json";a.click();URL.revokeObjectURL(a.href)});
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;localStorage.setItem(KEY,JSON.stringify(arr));showHistory();alert("تم استيراد النسخة الاحتياطية.")}catch{alert("ملف النسخة الاحتياطية غير صالح.")}e.target.value=""});
+$("ranges").innerHTML=tiers.map(t=>`<tr><td>${t.name}</td><td>${fmt(t.min)} – ${fmt(t.max)}</td><td>${t.downs.map(fmt).join("، ")}</td></tr>`).join("");
+showHistory();
+</script>
+</body></html>
