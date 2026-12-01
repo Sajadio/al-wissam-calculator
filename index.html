@@ -29,8 +29,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 0 28px}
 <h2>بيانات الجهاز</h2>
 <div class="grid">
 <div class="field full"><label for="device">اسم الجهاز</label><input id="device" placeholder="مثال: iPhone 17 Pro Max"></div>
-<div class="field"><label for="cash">السعر النقدي (د.ع)</label><input id="cash" type="number" min="0" step="1000" placeholder="2200000" inputmode="numeric"></div>
-<div class="field"><label for="installment">سعر التقسيط الأصلي (د.ع)</label><input id="installment" type="number" min="0" step="1000" placeholder="2970000" inputmode="numeric"></div>
+<div class="field"><label for="cash">السعر النقدي (د.ع)</label><input id="cash" type="text" inputmode="numeric" autocomplete="off" placeholder="2,200,000"></div>
+<div class="field"><label for="installment">سعر التقسيط الأصلي (د.ع)</label><input id="installment" type="text" inputmode="numeric" autocomplete="off" placeholder="2,970,000"></div>
 </div>
 <button class="primary" id="calculate">احسب عروض التقسيط</button>
 <div class="notice">تُحدد المقدمات حسب النطاق تلقائياً. الحسابات بالدينار العراقي.</div>
@@ -65,6 +65,18 @@ const tiers=[
 ];
 const fmt=n=>Math.round(n).toLocaleString("en-US");
 const money=n=>fmt(n)+" د.ع";
+function numericValue(value){return Number(String(value).replace(/,/g,""))||0;}
+function formatMoneyInput(input){
+ const start=input.selectionStart??input.value.length;
+ const digitsBefore=input.value.slice(0,start).replace(/[^0-9]/g,"").length;
+ const digits=input.value.replace(/[^0-9]/g,"");
+ const formatted=digits?Number(digits).toLocaleString("en-US"):"";
+ input.value=formatted;
+ let pos=0,count=0;
+ while(pos<formatted.length&&count<digitsBefore){if(/[0-9]/.test(formatted[pos]))count++;pos++;}
+ input.setSelectionRange(pos,pos);
+}
+[$("cash"),$("installment")].forEach(input=>input.addEventListener("input",()=>formatMoneyInput(input)));
 const $=id=>document.getElementById(id);
 function tierFor(v){
  return tiers.find((t,i)=>v>=t.min && (v<t.max || i===tiers.length-1 && v<=t.max));
@@ -84,7 +96,7 @@ function verify(total,p){
 }
 let current=null;
 function build(){
- const name=$("device").value.trim(),cash=Number($("cash").value),original=Number($("installment").value);
+ const name=$("device").value.trim(),cash=numericValue($("cash").value),original=numericValue($("installment").value);
  if(!name||!cash||!original){alert("أدخل اسم الجهاز والسعر النقدي وسعر التقسيط.");return}
  if(cash<0||original<100000||original>3000000){alert("سعر التقسيط يجب أن يكون ضمن النطاقات الحالية (100 ألف إلى 3 ملايين).");return}
  const tier=tierFor(original);
@@ -126,7 +138,7 @@ function showHistory(){
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("history").addEventListener("click",e=>{
  const op=e.target.dataset.open,del=e.target.dataset.delete;
- if(op){const v=getHistory().find(x=>x.id==op);if(v){$("device").value=v.name;$("cash").value=v.cash;$("installment").value=v.original;render(v);window.scrollTo({top:0,behavior:"smooth"})}}
+ if(op){const v=getHistory().find(x=>x.id==op);if(v){$("device").value=v.name;$("cash").value=fmt(v.cash);$("installment").value=fmt(v.original);render(v);window.scrollTo({top:0,behavior:"smooth"})}}
  if(del&&confirm("تحذف هذا الجهاز من السجل؟")){localStorage.setItem(KEY,JSON.stringify(getHistory().filter(x=>x.id!=del)));showHistory()}
 });
 $("calculate").addEventListener("click",()=>{try{build()}catch(e){alert(e.message)}});
