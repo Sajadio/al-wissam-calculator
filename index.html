@@ -76,8 +76,8 @@ function formatMoneyInput(input){
  while(pos<formatted.length&&count<digitsBefore){if(/[0-9]/.test(formatted[pos]))count++;pos++;}
  input.setSelectionRange(pos,pos);
 }
-[$("cash"),$("installment")].forEach(input=>input.addEventListener("input",()=>formatMoneyInput(input)));
 const $=id=>document.getElementById(id);
+[$("cash"),$("installment")].forEach(input=>input.addEventListener("input",()=>formatMoneyInput(input)));
 function tierFor(v){
  return tiers.find((t,i)=>v>=t.min && (v<t.max || i===tiers.length-1 && v<=t.max));
 }
