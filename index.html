@@ -65,16 +65,23 @@ const tiers=[
 ];
 const fmt=n=>Math.round(n).toLocaleString("en-US");
 const money=n=>fmt(n)+" د.ع";
-function numericValue(value){return Number(String(value).replace(/,/g,""))||0;}
+function toWesternDigits(value){
+ return String(value).replace(/[٠-٩۰-۹]/g,ch=>{
+  const code=ch.charCodeAt(0);
+  return String(code>=0x06F0&&code<=0x06F9?code-0x06F0:code-0x0660);
+ });
+}
+function numericValue(value){return Number(toWesternDigits(value).replace(/[^0-9]/g,""))||0;}
 function formatMoneyInput(input){
- const start=input.selectionStart??input.value.length;
- const digitsBefore=input.value.slice(0,start).replace(/[^0-9]/g,"").length;
- const digits=input.value.replace(/[^0-9]/g,"");
+ const raw=toWesternDigits(input.value);
+ const start=input.selectionStart??raw.length;
+ const digitsBefore=raw.slice(0,start).replace(/[^0-9]/g,"").length;
+ const digits=raw.replace(/[^0-9]/g,"");
  const formatted=digits?Number(digits).toLocaleString("en-US"):"";
  input.value=formatted;
  let pos=0,count=0;
  while(pos<formatted.length&&count<digitsBefore){if(/[0-9]/.test(formatted[pos]))count++;pos++;}
- input.setSelectionRange(pos,pos);
+ try{input.setSelectionRange(pos,pos)}catch{}
 }
 const $=id=>document.getElementById(id);
 [$("cash"),$("installment")].forEach(input=>input.addEventListener("input",()=>formatMoneyInput(input)));
