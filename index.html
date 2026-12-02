@@ -97,7 +97,7 @@ function plan(total,original){
   if(monthly<50000) continue;
   const extra=total-monthly*months;
   if(extra<0 || extra%25000!==0) continue;
-  const candidate={monthly,full:months-1,last:extra,months};
+  const candidate={monthly,full:months-1,last:extra,months,extra};
   if(!best || candidate.extra<best.extra || (candidate.extra===best.extra && candidate.months>best.months)) best=candidate;
  }
  if(!best){
@@ -117,7 +117,7 @@ function build(){
  const tier=tierFor(original);
  if(!tier){alert("السعر خارج النطاقات الحالية. راجع جدول النطاقات.");return}
  const offers=tier.downs.map(d=>{
-   const discount=d/2,final=original+tier.top-discount,p=plan(final,original);
+   const rawDiscount=d/2;\n   const discount=Math.floor((rawDiscount+2499)/5000)*5000;\n   const final=original+tier.top-discount,p=plan(final,original);
    if(!verify(final,p)) throw Error("فشل تدقيق مجموع الأقساط للعرض.");
    return {down:d,discount,final,...p};
  });
