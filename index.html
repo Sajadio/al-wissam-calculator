@@ -96,18 +96,18 @@ function plan(total,original){
   const monthly=Math.floor((total/months)/25000)*25000;
   if(monthly<50000) continue;
   const extra=total-monthly*months;
-  if(extra<0 || extra%25000!==0) continue;
+  if(extra<0) continue;
   const candidate={monthly,full:months-1,last:extra,months,extra};
   if(!best || candidate.extra<best.extra || (candidate.extra===best.extra && candidate.months>best.months)) best=candidate;
  }
  if(!best){
-  if(total<50000 || total%25000!==0) throw Error("المبلغ لا يحقق الحد الأدنى للقسط أو مضاعفات 25 ألف.");
+  if(total<50000) throw Error("المبلغ أقل من الحد الأدنى للقسط وهو 50 ألف.");
   best={monthly:total,full:0,last:0,months:1};
  }
  return best;
 }
 function verify(total,p){
- return (p.full+1)*p.monthly+p.last===total && p.last>=0 && p.last%25000===0 && p.months>0 && (p.monthly>=50000 && p.monthly%25000===0);
+ return (p.full+1)*p.monthly+p.last===total && p.last>=0 && p.months>0 && (p.monthly>=50000 && p.monthly%25000===0);
 }
 let current=null;
 function build(){
