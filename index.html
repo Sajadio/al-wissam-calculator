@@ -90,13 +90,21 @@ function tierFor(v){
 }
 function plan(total,original){
  if(!Number.isSafeInteger(total) || total<=0) throw Error("السعر النهائي غير صالح");
- const monthly=original<1000000 ? 50000 : Math.ceil((total/12)/25000)*25000;
- if(monthly<50000 || monthly%25000!==0) throw Error("قيمة القسط الشهري غير صالحة.");
- const full=Math.floor(total/monthly);
- const last=total%monthly;
- const months=full+(last?1:0);
- if(months>12 && original>=1000000) throw Error("تعذر توزيع المبلغ ضمن حد 12 دفعة.");
- return {monthly,full,last,months};
+ const maxMonths=original<1000000?10:12;
+ let best=null;
+ for(let months=2;months<=maxMonths;months++){
+  const monthly=Math.floor((total/months)/25000)*25000;
+  if(monthly<50000) continue;
+  const extra=total-monthly*months;
+  if(extra<0 || extra%25000!==0) continue;
+  const candidate={monthly,full:months-1,last:monthly+extra,months,extra};
+  if(!best || candidate.extra<best.extra || (candidate.extra===best.extra && candidate.months>best.months)) best=candidate;
+ }
+ if(!best){
+  if(total<50000 || total%25000!==0) throw Error("المبلغ لا يحقق الحد الأدنى للقسط أو مضاعفات 25 ألف.");
+  best={monthly:total,full:0,last:total,months:1,extra:0};
+ }
+ return best;
 }
 function verify(total,p){
  return p.full*p.monthly+p.last===total && p.last>=0 && p.months>0 && (p.monthly>=50000 && p.monthly%25000===0);
