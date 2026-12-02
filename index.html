@@ -98,7 +98,7 @@ function plan(total,original){
  return {monthly,full:months-1,last:extra,months,extra};
 }
 function verify(total,p){
- return (p.full+1)*p.monthly+p.last===total && p.last>=0 && p.months>0 && (p.monthly>=50000 && p.monthly%25000===0);
+ return (p.full+1)*p.monthly+p.last===total && p.last>=0 && p.months>0 && p.monthly>=50000 && (p.months===1 || p.monthly%25000===0);
 }
 let current=null;
 function build(){
