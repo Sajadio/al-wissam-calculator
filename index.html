@@ -90,21 +90,12 @@ function tierFor(v){
 }
 function plan(total,original){
  if(!Number.isSafeInteger(total) || total<=0) throw Error("السعر النهائي غير صالح");
- const maxMonths=total<1000000?10:12;
- let best=null;
- for(let months=2;months<=maxMonths;months++){
-  const monthly=Math.floor((total/months)/25000)*25000;
-  if(monthly<50000) continue;
-  const extra=total-monthly*months;
-  if(extra<0) continue;
-  const candidate={monthly,full:months-1,last:extra,months,extra};
-  if(!best || candidate.extra<best.extra || (candidate.extra===best.extra && candidate.months>best.months)) best=candidate;
- }
- if(!best){
-  if(total<50000) throw Error("المبلغ أقل من الحد الأدنى للقسط وهو 50 ألف.");
-  best={monthly:total,full:0,last:0,months:1};
- }
- return best;
+ if(total<50000) throw Error("المبلغ أقل من الحد الأدنى للقسط وهو 50 ألف.");
+ const months=total>=1000000?12:Math.min(10,Math.floor(total/50000));
+ const monthly=months===1?total:Math.floor((total/months)/25000)*25000;
+ if(monthly<50000) throw Error("القسط الشهري أقل من الحد الأدنى وهو 50 ألف.");
+ const extra=total-monthly*months;
+ return {monthly,full:months-1,last:extra,months,extra};
 }
 function verify(total,p){
  return (p.full+1)*p.monthly+p.last===total && p.last>=0 && p.months>0 && (p.monthly>=50000 && p.monthly%25000===0);
