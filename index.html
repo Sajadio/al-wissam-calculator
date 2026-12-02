@@ -117,7 +117,9 @@ function build(){
  const tier=tierFor(original);
  if(!tier){alert("السعر خارج النطاقات الحالية. راجع جدول النطاقات.");return}
  const offers=tier.downs.map(d=>{
-   const rawDiscount=d/2;\n   const discount=Math.floor((rawDiscount+2499)/5000)*5000;\n   const final=original+tier.top-discount,p=plan(final,original);
+   const rawDiscount=d/2;
+   const discount=Math.floor((rawDiscount+2499)/5000)*5000;
+   const final=original+tier.top-discount,p=plan(final,original);
    if(!verify(final,p)) throw Error("فشل تدقيق مجموع الأقساط للعرض.");
    return {down:d,discount,final,...p};
  });
