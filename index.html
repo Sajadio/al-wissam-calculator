@@ -97,17 +97,17 @@ function plan(total,original){
   if(monthly<50000) continue;
   const extra=total-monthly*months;
   if(extra<0 || extra%25000!==0) continue;
-  const candidate={monthly,full:months-1,last:monthly+extra,months,extra};
+  const candidate={monthly,full:months-1,last:extra,months};
   if(!best || candidate.extra<best.extra || (candidate.extra===best.extra && candidate.months>best.months)) best=candidate;
  }
  if(!best){
   if(total<50000 || total%25000!==0) throw Error("المبلغ لا يحقق الحد الأدنى للقسط أو مضاعفات 25 ألف.");
-  best={monthly:total,full:0,last:total,months:1,extra:0};
+  best={monthly:total,full:0,last:0,months:1};
  }
  return best;
 }
 function verify(total,p){
- return p.full*p.monthly+p.last===total && p.last>=0 && p.months>0 && (p.monthly>=50000 && p.monthly%25000===0);
+ return (p.full+1)*p.monthly+p.last===total && p.last>=0 && p.last%25000===0 && p.months>0 && (p.monthly>=50000 && p.monthly%25000===0);
 }
 let current=null;
 function build(){
@@ -128,7 +128,7 @@ function render(item){
  current=item;
  $("results").hidden=false;$("copySection").hidden=false;
  $("summary").innerHTML=`<div class="metric"><small>النطاق المعتمد</small><strong>${item.tier}</strong></div><div class="metric"><small>السعر النقدي</small><strong>${money(item.cash)}</strong></div><div class="metric"><small>سعر التقسيط الأصلي</small><strong>${money(item.original)}</strong></div>`;
- $("offers").innerHTML=item.offers.map((o,i)=>`<article class="offer"><div class="offer-head"><h3>العرض ${i+1} · ${o.down? "مقدمة "+fmt(o.down):"بدون مقدمة"}</h3><span class="tag">خصم ${fmt(o.discount)}</span></div><div class="price">${money(o.final)}</div><div class="details">${o.full?`${o.full} ${o.monthly.toLocaleString("en-US")} د.ع`:''}${o.full?" قسط شهري موحد":""}${o.last?`<br>الدفعة الأخيرة: <b>${money(o.last)}</b>`:"<br>بدون دفعة أخيرة مختلفة"}<br>عدد الدفعات: ${o.months}<br><b>تدقيق المجموع:</b> ${money(o.full*o.monthly+o.last)} ✓</div></article>`).join("");
+ $("offers").innerHTML=item.offers.map((o,i)=>`<article class="offer"><div class="offer-head"><h3>العرض ${i+1} · ${o.down? "مقدمة "+fmt(o.down):"بدون مقدمة"}</h3><span class="tag">خصم ${fmt(o.discount)}</span></div><div class="price">${money(o.final)}</div><div class="details">${o.full?`${o.full} ${o.monthly.toLocaleString("en-US")} د.ع`:''}${o.full?" قسط شهري موحد":""}${o.last?`<br>الدفعة الأخيرة: <b>${money(o.monthly+o.last)}</b>`:"<br>بدون دفعة أخيرة مختلفة"}<br>عدد الدفعات: ${o.months}<br><b>تدقيق المجموع:</b> ${money(o.full*o.monthly+o.last)} ✓</div></article>`).join("");
  $("adText").value=makeAd(item);
 }
 function makeAd(x){
