@@ -90,7 +90,7 @@ function tierFor(v){
 }
 function plan(total,original){
  if(!Number.isSafeInteger(total) || total<=0) throw Error("السعر النهائي غير صالح");
- const maxMonths=original<1000000?10:12;
+ const maxMonths=total<1000000?10:12;
  let best=null;
  for(let months=2;months<=maxMonths;months++){
   const monthly=Math.floor((total/months)/25000)*25000;
